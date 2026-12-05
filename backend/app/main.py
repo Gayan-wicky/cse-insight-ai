@@ -1,13 +1,16 @@
 
+from datetime import datetime
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 app = FastAPI(
-    title="CSE Insight AI API",
-    description="Financial analysis and company research for the Colombo Stock Exchange",
+    title="CSE Insight AI",
+    description="AI-powered financial analysis and company research for the Colombo Stock Exchange.",
     version="1.0.0"
 )
 
+# Allow our Next.js frontend to communicate with FastAPI
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:3000"],
@@ -20,35 +23,35 @@ app.add_middleware(
 @app.get("/")
 def home():
     return {
-        "message": "Welcome to CSE Insight AI",
-        "status": "running"
+        "message": "Welcome to CSE Insight AI!",
+        "status": "Backend is running successfully"
     }
 
 
-@app.get("/api/health")
+@app.get("/health")
 def health_check():
     return {
         "status": "healthy",
-        "project": "CSE Insight AI"
+        "application": "CSE Insight AI",
+        "timestamp": datetime.now().isoformat()
     }
 
 
 @app.get("/api/companies")
 def get_companies():
-    return [
-        {
-            "name": "John Keells Holdings PLC",
-            "ticker": "JKH",
-            "sector": "Diversified"
-        },
-        {
-            "name": "Commercial Bank of Ceylon PLC",
-            "ticker": "COMB",
-            "sector": "Banking"
-        },
-        {
-            "name": "Dialog Axiata PLC",
-            "ticker": "DIAL",
-            "sector": "Telecommunications"
-        }
-    ]
+    return {
+        "message": "Company API is working",
+        "companies": [
+            {
+                "name": "Sample Company A",
+                "ticker": "SAMPLE.N0000",
+                "exchange": "Colombo Stock Exchange"
+            },
+            {
+                "name": "Sample Company B",
+                "ticker": "SAMPLE.N0001",
+                "exchange": "Colombo Stock Exchange"
+            }
+        ],
+        "note": "Demonstration data only, not real CSE listings."
+    }

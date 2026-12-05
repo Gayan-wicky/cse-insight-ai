@@ -1,69 +1,148 @@
-import Image from "next/image";
+
+"use client";
+
+import { useEffect, useState } from "react";
+
+type Company = {
+  name: string;
+  ticker: string;
+  exchange: string;
+};
 
 export default function Home() {
+  const [companies, setCompanies] = useState<Company[]>([]);
+  const [status, setStatus] = useState("Connecting...");
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    async function loadCompanies() {
+      try {
+        const response = await fetch(
+          "http://localhost:8000/api/companies"
+        );
+
+        if (!response.ok) {
+          throw new Error("Backend request failed");
+        }
+
+        const data = await response.json();
+
+        setCompanies(data.companies);
+        setStatus("Backend connected successfully");
+      } catch {
+        setStatus("Backend connection failed");
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    loadCompanies();
+  }, []);
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
+    <main className="min-h-screen bg-slate-950 text-white">
+      <nav className="border-b border-slate-800 px-8 py-5">
+        <div className="mx-auto flex max-w-6xl items-center justify-between">
+          <h1 className="text-2xl font-bold text-emerald-400">
+            CSE Insight AI
           </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+
+          <span className="text-sm text-slate-400">
+            Financial Intelligence Platform
+          </span>
+        </div>
+      </nav>
+
+      <section className="mx-auto max-w-6xl px-8 py-16">
+        <p className="mb-3 font-semibold text-emerald-400">
+          COLOMBO STOCK EXCHANGE
+        </p>
+
+        <h2 className="max-w-3xl text-4xl font-bold leading-tight md:text-5xl">
+          Understand companies.
+          <br />
+          Analyze financial performance.
+          <br />
+          Make informed decisions.
+        </h2>
+
+        <p className="mt-6 max-w-2xl text-slate-400">
+          An AI-powered platform designed to help users
+          explore company information, understand annual
+          reports and analyze financial performance.
+        </p>
+
+        <div className="mt-10 rounded-xl border border-slate-800 bg-slate-900 p-6">
+          <h3 className="text-xl font-semibold">
+            System connection
+          </h3>
+
+          <p className="mt-3 text-sm text-slate-300">
+            {loading ? "Checking backend..." : status}
           </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
+
+          <div className="mt-3 flex items-center gap-2">
+            <span
+              className={`h-3 w-3 rounded-full ${
+                status === "Backend connected successfully"
+                  ? "bg-emerald-400"
+                  : loading
+                  ? "bg-yellow-400"
+                  : "bg-red-500"
+              }`}
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+            <span className="text-sm text-slate-400">
+              {loading ? "Checking" : status ===
+              "Backend connected successfully" ? "Online" : "Offline"}
+            </span>
+          </div>
         </div>
-      </main>
-    </div>
+
+        <div className="mt-12">
+          <h3 className="text-2xl font-bold">
+            Company Explorer
+          </h3>
+
+          <p className="mt-2 text-slate-400">
+            Companies currently returned by our backend.
+          </p>
+
+          {loading ? (
+            <p className="mt-6 text-slate-400">
+              Loading companies...
+            </p>
+          ) : companies.length === 0 ? (
+            <p className="mt-6 text-red-400">
+              No companies available. Check the backend server.
+            </p>
+          ) : (
+            <div className="mt-6 grid gap-5 md:grid-cols-2">
+              {companies.map((company) => (
+                <article
+                  key={company.ticker}
+                  className="rounded-xl border border-slate-800 bg-slate-900 p-6"
+                >
+                  <h4 className="text-xl font-semibold">
+                    {company.name}
+                  </h4>
+
+                  <p className="mt-3 text-emerald-400">
+                    {company.ticker}
+                  </p>
+
+                  <p className="mt-2 text-sm text-slate-400">
+                    {company.exchange}
+                  </p>
+                </article>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+
+      <footer className="border-t border-slate-800 px-8 py-6 text-center text-sm text-slate-500">
+        CSE Insight AI | Academic Project | Demonstration Version
+      </footer>
+    </main>
   );
 }
